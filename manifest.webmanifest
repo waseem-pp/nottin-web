@@ -1,0 +1,24 @@
+{
+  "name": "Nottin — Work & Payment Tracker",
+  "short_name": "Nottin",
+  "description": "Track your clients, works, payments and expenses in one place.",
+  "start_url": "./safari.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07040F",
+  "theme_color": "#07040F",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
