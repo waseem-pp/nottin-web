@@ -1,9 +1,23 @@
 {
   "rewrites": [
-    { "source": "/__/auth/:path*", "destination": "https://PASTE_PROJECT_ID.firebaseapp.com/__/auth/:path*" },
-    { "source": "/__/firebase/:path*", "destination": "https://PASTE_PROJECT_ID.firebaseapp.com/__/firebase/:path*" }
+    {
+      "source": "/__/auth/:path*",
+      "destination": "https://notting-d6a1c.firebaseapp.com/__/auth/:path*"
+    },
+    {
+      "source": "/__/firebase/:path*",
+      "destination": "https://notting-d6a1c.firebaseapp.com/__/firebase/:path*"
+    }
   ],
   "headers": [
-    { "source": "/(.*)\\.(html|js|webmanifest)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] }
+    {
+      "source": "/(.*)\\.(html|js|webmanifest)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
   ]
 }
