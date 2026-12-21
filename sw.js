@@ -1,32 +1,19 @@
-const CACHE = "nottin-safari-shell-v2";
-const ASSETS = ["./safari.html", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-512.png"];
+/* Offline copy of the iOS app. Always tries the internet first, so updates arrive straight away. */
+const CACHE = "nottin-ios-v3";
+const ASSETS = ["safari.html", "firebase-config.js", "manifest.webmanifest", "apple-touch-icon.png", "icon-512.png", "vendor/firebase.js", "vendor/preact.js", "vendor/qrcode.js",
+  ...["main", "ui", "state", "auth", "screens", "menu", "live", "repo", "sync", "defaults", "pdf", "util", "prefs", "icons"].map(f => `app/${f}.js`)];
 
-self.addEventListener("install", e => {
-  self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(() => {}));
-});
-
-self.addEventListener("activate", e => {
-  e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-/* Network-first so Safari Home Screen always gets the latest app update when online */
+self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(a => new Request("./" + a, { cache: "reload" }))))); });
+self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
-  const url = new URL(e.request.url);
-  if (url.origin !== location.origin) return;
-  e.respondWith(
-    fetch(e.request)
-      .then(res => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
-        }
-        return res;
-      })
-      .catch(() => caches.match(e.request))
-  );
+  const u = new URL(e.request.url);
+  if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith("/__/")) return;   // leave Google login alone
+  e.respondWith((async () => {
+    try {
+      const r = await fetch(e.request.mode === "navigate" ? e.request : new Request(e.request, { cache: "no-cache" }));
+      if (r.ok && !u.search) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {})); }
+      return r;
+    } catch (err) { const hit = await caches.match(e.request, { ignoreSearch: true }); if (hit) return hit; throw err; }
+  })());
 });
+self.addEventListener("notificationclick", e => { e.notification.close(); e.waitUntil(self.clients.matchAll({ type: "window" }).then(l => (l[0] ? l[0].focus() : self.clients.openWindow("./safari.html")))); });
